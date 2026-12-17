@@ -26,13 +26,13 @@ static void radio_isr(const struct device *dev)
 {
 	struct sx126x_hal_context_data_t *dev_data = dev->data;
 	
-    LOG_INF("radio_isr entry");
+    LOG_DBG("radio_isr entry");
     
     irq_disable(DT_INST_IRQN(0));
 
     #if defined( CONFIG_LORA_BASICS_MODEM_DRIVERS_EVENT_TRIGGER_OWN_THREAD )
         k_sem_give( &data->gpio_sem );
-    el#if defined( CONFIG_LORA_BASICS_MODEM_DRIVERS_EVENT_TRIGGER_GLOBAL_THREAD )
+    #elif defined( CONFIG_LORA_BASICS_MODEM_DRIVERS_EVENT_TRIGGER_GLOBAL_THREAD )
         k_work_submit( &dev_data->work );
     #elif defined( CONFIG_LORA_BASICS_MODEM_DRIVERS_EVENT_TRIGGER_NO_THREAD )
         if( dev_data->event_interrupt_cb )

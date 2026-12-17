@@ -134,7 +134,7 @@ void lorawan_smtc_modem_hal_init( const struct device* transceiver )
 void smtc_modem_hal_reset_mcu( void )
 {
     LOG_WRN( "Resetting the MCU" );
-#if defined( CONFIG_LOG )
+#if defined( CONFIG_LOG ) && !defined( CONFIG_LOG_MODE_MINIMAL )
     log_panic( ); /* To flush the logs */
 #endif
     k_msleep( 100 );
