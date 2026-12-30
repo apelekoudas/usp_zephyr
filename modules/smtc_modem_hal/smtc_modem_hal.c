@@ -51,12 +51,25 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/logging/log_ctrl.h>
 #include <zephyr/usp/lora_lbm_transceiver.h>
+#include <zephyr/drivers/gpio.h>
 
 #include <smtc_core_hal.h>
 #if defined( CONFIG_USP_LORA_BASICS_MODEM )
 #include <smtc_modem_hal.h> /* LBM specific HAL prototypes, checked against the definitions below */
 #endif
 #include <zephyr/lorawan_lbm/lorawan_hal_init.h>
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
+
+#if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), antenna_enable_gpios)
+    static const struct gpio_dt_spec antsw = GPIO_DT_SPEC_GET(DT_CHOSEN(zephyr_lorawan_transceiver), antenna_enable_gpios);  
+#endif
+#if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), tx_enable_gpios)
+    static const struct gpio_dt_spec anttx = GPIO_DT_SPEC_GET(DT_CHOSEN(zephyr_lorawan_transceiver), tx_enable_gpios);  
+#endif
+#if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), rx_enable_gpios)
+    static const struct gpio_dt_spec antrx = GPIO_DT_SPEC_GET(DT_CHOSEN(zephyr_lorawan_transceiver), rx_enable_gpios);  
+#endif
+
 
 #if defined( CONFIG_USP )
 #include <smtc_rac_api.h>
@@ -122,6 +135,17 @@ void lorawan_smtc_modem_hal_init( const struct device* transceiver )
 #if defined( CONFIG_LORA_BASICS_MODEM )
     smtc_modem_set_radio_context( prv_transceiver_dev );
 #endif
+
+    // TP added. Configure antenna control pins.
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), antenna_enable_gpios)
+        gpio_pin_configure_dt(&antsw, GPIO_OUTPUT_INACTIVE);        
+    #endif
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), tx_enable_gpios)
+        gpio_pin_configure_dt(&anttx, GPIO_OUTPUT_INACTIVE); 
+    #endif
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), rx_enable_gpios)
+        gpio_pin_configure_dt(&antrx, GPIO_OUTPUT_INACTIVE);        
+    #endif  
 }
 
 /* ------------ System management ------------ */
@@ -129,7 +153,7 @@ void lorawan_smtc_modem_hal_init( const struct device* transceiver )
 void smtc_modem_hal_reset_mcu( void )
 {
     LOG_WRN( "Resetting the MCU" );
-#if defined( CONFIG_LOG )
+#if defined( CONFIG_LOG ) && !defined( CONFIG_LOG_MODE_MINIMAL )
     log_panic( ); /* To flush the logs */
 #endif
     k_msleep( 100 );
@@ -370,10 +394,39 @@ uint32_t smtc_modem_hal_get_radio_tcxo_startup_delay_ms( void )
     return lora_transceiver_get_tcxo_startup_delay_ms( prv_transceiver_dev );
 }
 
+// TP added
+#include "../../drivers/usp/sx126x/sx126x_hal_context.h"
+
+void set_ant_sw(bool ant, bool tx, bool rx) {
+    LOG_DBG("smtc_modem_hal_set_ant_sw: Ant=%d, Tx=%d, Rx=%d\n", ant, tx, rx);
+
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), antenna_enable_gpios)
+        gpio_pin_set_dt(&antsw, ant);        
+    #endif
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), tx_enable_gpios)
+        gpio_pin_set_dt(&anttx, tx); 
+    #endif
+    #if DT_NODE_HAS_PROP(DT_CHOSEN(zephyr_lorawan_transceiver), rx_enable_gpios)
+        gpio_pin_set_dt(&antrx, rx);        
+    #endif         
+}
+
 void smtc_modem_hal_set_ant_switch( bool is_tx_on )
 {
-    /* NOTE: We only support antenna switches managed by the transceiver.
-     */
+    bool ant, tx, rx;
+    struct sx126x_hal_context_data_t* data = prv_transceiver_dev->data;
+
+    if(is_tx_on) {  // Tx
+        ant = tx = true;
+        rx = false;
+    } else if (data->radio_status != RADIO_SLEEP) { // Rx
+        ant = rx = true;
+        tx = false;
+    } else {    // idle
+        ant = tx = rx = false;
+    }
+
+    set_ant_sw(ant, tx, rx);  
 }
 
 /* ------------ Environment management ------------ */

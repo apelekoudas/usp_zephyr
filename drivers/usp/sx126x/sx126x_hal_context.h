@@ -60,6 +60,11 @@ typedef struct sx126x_pa_pwr_cfg_s
     uint8_t hp_max;
 } sx126x_pa_pwr_cfg_t;
 
+enum sx126x_hal_context_rfo_cfg_t {
+	RFO_LP,
+	RFO_HP,
+};
+
 struct sx126x_hal_context_cfg_t
 {
     struct spi_dt_spec spi; /* spi peripheral */
@@ -82,6 +87,7 @@ struct sx126x_hal_context_cfg_t
     bool                 rx_boosted;         /* RXBoosted option */
 
     sx126x_ramp_time_t pa_ramp_time; /* PA ramp time */
+    enum sx126x_hal_context_rfo_cfg_t  pa_hp_sel;        /* PA output select */
 };
 
 /* This type holds the current sleep status of the radio */

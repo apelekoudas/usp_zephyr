@@ -75,33 +75,33 @@ void ral_sx126x_bsp_get_tx_cfg( const void* context, const ral_sx126x_bsp_tx_cfg
     /* reserved value, same for sx1261 sx1262 and sx1268 */
     output_params->pa_cfg.pa_lut = 0x01;
 
-#if defined( SX1262 ) || defined( SX1268 )
-    /* Clamp power if needed */
-    if( power > SX1262_MAX_OUTPUT_POWER )
-    {
-        power = SX1262_MAX_OUTPUT_POWER;
-    }
-    if( power < SX1262_MIN_OUTPUT_POWER )
-    {
-        power = SX1262_MIN_OUTPUT_POWER;
-    }
-    sx126x_pa_pwr_cfg_t* pwr_cfg     = &config->pa_cfg_table[power - SX1262_MIN_OUTPUT_POWER];
-    output_params->pa_cfg.device_sel = 0x00; /* select SX1262/SX1268 device */
+    sx126x_pa_pwr_cfg_t* pwr_cfg;
 
-#else  // SX1261
-    /* Clamp power if needed */
-    if( power > SX1261_MAX_OUTPUT_POWER )
-    {
-        power = SX1261_MAX_OUTPUT_POWER;
+    if ((config->pa_hp_sel == RFO_HP) || IS_ENABLED( SX1262 ) || IS_ENABLED( SX1268 )) {
+        /* Clamp power if needed */
+        if( power > SX1262_MAX_OUTPUT_POWER )
+        {
+            power = SX1262_MAX_OUTPUT_POWER;
+        }
+        if( power < SX1262_MIN_OUTPUT_POWER )
+        {
+            power = SX1262_MIN_OUTPUT_POWER;
+        }
+        pwr_cfg = &config->pa_cfg_table[power - SX1262_MIN_OUTPUT_POWER];
+        output_params->pa_cfg.device_sel = 0x00; /* select SX1262/SX1268 device */
+    } else { // SX1261
+        /* Clamp power if needed */
+        if( power > SX1261_MAX_OUTPUT_POWER )
+        {
+            power = SX1261_MAX_OUTPUT_POWER;
+        }
+        if( power < SX1261_MIN_OUTPUT_POWER )
+        {
+            power = SX1261_MIN_OUTPUT_POWER;
+        }
+        pwr_cfg = &config->pa_cfg_table[power - SX1261_MIN_OUTPUT_POWER];
+        output_params->pa_cfg.device_sel = 0x01; /* select SX1261 device */
     }
-    if( power < SX1261_MIN_OUTPUT_POWER )
-    {
-        power = SX1261_MIN_OUTPUT_POWER;
-    }
-    sx126x_pa_pwr_cfg_t* pwr_cfg     = &config->pa_cfg_table[power - SX1261_MIN_OUTPUT_POWER];
-    output_params->pa_cfg.device_sel = 0x01; /* select SX1261 device */
-
-#endif
 
     output_params->pa_cfg.hp_max                     = pwr_cfg->hp_max;
     output_params->pa_cfg.pa_duty_cycle              = pwr_cfg->pa_duty_cycle;

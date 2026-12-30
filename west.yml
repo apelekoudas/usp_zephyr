@@ -9,8 +9,8 @@ manifest:
     url: https://github.com/zephyrproject-rtos/zephyr
   - name: usp
     path: modules/lib/usp
-    revision: v1.3.0
+    revision: 3_4_3_nena_branch
     submodules: true
-    url: https://github.com/Lora-net/usp.git
+    url: https://github.com/apelekoudas/usp.git
   self:
     path: application

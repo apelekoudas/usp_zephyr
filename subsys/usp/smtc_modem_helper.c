@@ -68,7 +68,7 @@ LOG_MODULE_REGISTER( smtc_modem_helper, LOG_LEVEL_INF );
  * @brief Stack credentials
  */
 #if !defined( CONFIG_LORA_BASICS_MODEM_CRYPTOGRAPHY_LR11XX_WITH_CREDENTIALS )
-static const uint8_t user_dev_eui[8]      = DT_PROP( DT_PATH( zephyr_user ), user_lorawan_device_eui );
+static const uint8_t user_dev_eui[8]      = DT_PROP_OR( DT_PATH( zephyr_user ), user_lorawan_device_eui, {0} );
 static const uint8_t user_join_eui[8]     = DT_PROP( DT_PATH( zephyr_user ), user_lorawan_join_eui );
 static const uint8_t user_gen_app_key[16] = DT_PROP( DT_PATH( zephyr_user ), user_lorawan_gen_app_key );
 static const uint8_t user_app_key[16]     = DT_PROP( DT_PATH( zephyr_user ), user_lorawan_app_key );

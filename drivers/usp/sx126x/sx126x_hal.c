@@ -139,6 +139,8 @@ sx126x_hal_status_t sx126x_hal_write( const void* context, const uint8_t* comman
     if( command[0] == 0x84 )
     {
         dev_data->radio_status = RADIO_SLEEP;
+        extern void smtc_modem_hal_set_ant_switch( bool is_tx_on );
+        smtc_modem_hal_set_ant_switch(false);   // disable antenna switch        
         k_usleep( 500 );
     }
     else
